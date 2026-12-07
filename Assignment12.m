@@ -1,0 +1,76 @@
+clc;
+clear;
+
+% STEP1: Input and Target Data
+x = [0 0;
+    0 1;
+    1 0;
+    1 1;]	% Two input
+
+T = [0; 1; 1; 0] %Target output
+
+% STEP2: Network Parameters
+input_neurons = 2;
+hidden_neurons = 2;
+output_neurons = 1;
+
+learning_rate = 0.5;
+epochs = 5000;
+
+% STEP3: Initialize Weights
+
+W1 = rand(hidden_neurons, input_neurons);
+b1 = rand(hidden_neurons,1);
+
+W2 = rand(output_neurons, hidden_neurons);
+b2 = rand(output_neurons,1);
+
+%STEP4:	Activation Function
+
+sigmoid = @(x) 1./(1+exp(-x));
+sigmoid_derivative = @(y) y.*(1-y);
+
+%STEP5: Training Using Backpropagation
+
+for epoch = 1:epochs
+    for i = 1:4
+
+        % Forward Pass
+        z1 = W1 * x(i,:)' + b1;
+        a1 = sigmoid(z1);
+
+        z2 = W2 * a1 + b2;
+        y = sigmoid(z2);
+
+        % Error
+        error = T(i) - y;
+
+        %Backward Pass
+        delta_output = error .* sigmoid_derivative(y);
+        delta_hidden = (W2' * delta_output) .* sigmoid_derivative(a1);
+
+        % Update Weights
+        W2 = W2 + learning_rate * delta_output * a1';
+        b2 = b2 + learning_rate * delta_output;
+
+        W1 = W1 + learning_rate * delta_hidden * x(i,:);
+        b1 = b1 + learning_rate * delta_hidden;
+    end
+end
+
+% STEP6: Test Network
+
+disp("Backpropagation Neural Network Output")
+disp("Input1  Input2  Output")
+
+for i = 1:4
+
+    z1 = W1 * x(i,:)' + b1;
+    a1 = sigmoid(z1);
+
+    z2 = W2 * a1 + b2;
+    y = sigmoid(z2);
+
+    fprintf("  %d        %d       %.3f\n", x(i,1), x(i,2), y);
+
+end
